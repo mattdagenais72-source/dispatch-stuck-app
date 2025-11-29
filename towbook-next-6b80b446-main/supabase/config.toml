@@ -1,0 +1,97 @@
+project_id = "bwjmeikslmlqinjgnoon"
+
+[functions.notify-driver]
+verify_jwt = true
+
+[functions.send-pushover-notification]
+verify_jwt = true
+
+[functions.gravity-forms-webhook]
+verify_jwt = false
+
+[functions.quo-webhook]
+verify_jwt = false
+
+[functions.quo-send-sms]
+verify_jwt = true
+
+[functions.vapi-get-eta]
+verify_jwt = false
+
+[functions.create-payment-link]
+verify_jwt = true
+
+[functions.send-payment-link]
+verify_jwt = true
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.external-form-submission]
+verify_jwt = false
+
+[functions.mapbox-geocode]
+verify_jwt = false
+
+[functions.request-customer-location]
+verify_jwt = true
+
+[functions.update-job-location]
+verify_jwt = false
+
+[functions.hellotracks-sync-job]
+verify_jwt = true
+
+[functions.hellotracks-get-locations]
+verify_jwt = true
+
+[functions.hellotracks-optimize-route]
+verify_jwt = true
+
+[functions.hellotracks-webhook]
+verify_jwt = false
+
+[functions.glympse-create-invite]
+verify_jwt = true
+
+[functions.get-tracking-data]
+verify_jwt = false
+
+[functions.create-bidding-job]
+verify_jwt = false
+
+[functions.notify-nearby-drivers]
+verify_jwt = true
+
+[functions.accept-bid]
+verify_jwt = false
+
+[functions.send-driver-approval-email]
+verify_jwt = false
+
+[functions.receive-email]
+verify_jwt = false
+
+[functions.send-email]
+verify_jwt = true
+
+[functions.send-receipt]
+verify_jwt = true
+
+[functions.check-payment-status]
+verify_jwt = true
+
+[functions.update-driver-location]
+verify_jwt = true
+
+[functions.tawk-to-proxy]
+verify_jwt = false
+
+[functions.google-maps-geocode]
+verify_jwt = false
+
+[functions.find-zip-codes-in-radius]
+verify_jwt = true
+
+[functions.notify-admin-registration]
+verify_jwt = false

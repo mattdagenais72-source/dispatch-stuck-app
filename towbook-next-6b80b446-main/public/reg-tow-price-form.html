@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tow Request</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        label .required {
+            color: #dc2626;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .autocomplete-container {
+            position: relative;
+        }
+        
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .autocomplete-item {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .autocomplete-item:hover {
+            background: #f5f5f5;
+        }
+        
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        button:hover {
+            background: #2563eb;
+        }
+        
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+        
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h2 {
+            color: #742a2a;
+            margin-bottom: 15px;
+        }
+
+        .modal-content p {
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .modal-content button {
+            background: #3b82f6;
+            padding: 10px 30px;
+            width: auto;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        .radio-group input[type="radio"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+        }
+        
+        .towing-notice {
+            font-weight: 700;
+            color: #dc2626;
+            margin: 8px 0;
+            font-size: 13px;
+        }
+        
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Tow Request</h1>
+        <p class="subtitle">Fill out the form below and we'll get back to you shortly.</p>
+        
+        <div id="message"></div>
+        
+        <form id="serviceForm">
+            <div class="form-group">
+                <label>Full Name <span class="required">*</span></label>
+                <input type="text" name="customer_name" required>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Phone <span class="required">*</span></label>
+                    <input type="tel" name="phone" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Service Type <span class="required">*</span></label>
+                <select name="service_type" id="service_type" required>
+                    <option value="towing">Towing</option>
+                    <option value="tire_change">Tire Change</option>
+                    <option value="jumpstart">Jumpstart</option>
+                    <option value="lockout">Lockout</option>
+                    <option value="fuel_delivery">Fuel Delivery</option>
+                    <option value="winch_out">Winch Out</option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" id="impound_lot" name="impound_lot" style="width: auto; margin: 0;">
+                <label for="impound_lot" style="margin: 0; font-weight: normal;">Is the vehicle in an impound lot?</label>
+            </div>
+            
+            <h3 style="margin: 25px 0 15px; color: #333; font-size: 18px;">Vehicle Information</h3>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Year <span class="required">*</span></label>
+                    <input type="text" name="year" required>
+                </div>
+                <div class="form-group">
+                    <label>Make <span class="required">*</span></label>
+                    <input type="text" name="make" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Model <span class="required">*</span></label>
+                    <input type="text" name="model" required>
+                </div>
+                <div class="form-group">
+                    <label>Color <span class="required">*</span></label>
+                    <input type="text" name="color" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Is your vehicle in a parking garage? <span class="required">*</span></label>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="parking_garage" value="no" required checked>
+                        No
+                    </label>
+                    <label>
+                        <input type="radio" name="parking_garage" value="yes" required>
+                        Yes
+                    </label>
+                </div>
+            </div>
+            
+            <h3 style="margin: 25px 0 15px; color: #333; font-size: 18px;">Location</h3>
+            
+            <div class="form-group">
+                <label>Pickup Location <span class="required">*</span></label>
+                <div class="autocomplete-container">
+                    <input type="text" id="pickup_location" name="pickup_location" required placeholder="Start typing address..." autocomplete="off">
+                    <div id="pickup_suggestions" class="autocomplete-dropdown" style="display: none;"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Destination <span class="required" id="destination_required">*</span></label>
+                <p class="towing-notice" id="towing_notice">PLEASE NOTE, WE ONLY TOW MAXIMUM 10 MILES FROM PICKUP TO DROPOFF</p>
+                <div class="autocomplete-container">
+                    <input type="text" id="destination" name="destination" required placeholder="Start typing address..." autocomplete="off">
+                    <div id="destination_suggestions" class="autocomplete-dropdown" style="display: none;"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Additional Notes</label>
+                <textarea name="notes" placeholder="Any additional information..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Distance</label>
+                <input type="text" id="distance_display" readonly placeholder="Select both addresses to calculate" style="background-color: #f5f5f5;">
+            </div>
+            
+            <div class="form-group">
+                <label>Estimated Price <span class="required">*</span></label>
+                <input type="number" name="price" step="0.01" min="0" value="70.00" required placeholder="70.00">
+            </div>
+            
+            <button type="submit" id="submitBtn">Submit Request</button>
+        </form>
+    </div>
+
+    <div id="parkingGarageModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Service Not Available</h2>
+            <p>Sorry, we do not offer parking garage towing.</p>
+            <button onclick="closeParkingGarageModal()">OK</button>
+        </div>
+    </div>
+
+    <div id="distanceExceededModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Distance Limit Exceeded</h2>
+            <p>Sorry, we only tow a maximum of 10 miles from pickup to dropoff. Your selected route is <span id="actualDistance"></span> miles.</p>
+            <button onclick="closeDistanceExceededModal()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('serviceForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageDiv = document.getElementById('message');
+        
+        // Parking garage modal handlers
+        const parkingGarageRadios = document.querySelectorAll('input[name="parking_garage"]');
+        parkingGarageRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'yes') {
+                    document.getElementById('parkingGarageModal').classList.add('show');
+                    // Reset to "no" after showing modal
+                    setTimeout(() => {
+                        document.querySelector('input[name="parking_garage"][value="no"]').checked = true;
+                    }, 100);
+                }
+            });
+        });
+
+        function closeParkingGarageModal() {
+            document.getElementById('parkingGarageModal').classList.remove('show');
+        }
+
+        function closeDistanceExceededModal() {
+            document.getElementById('distanceExceededModal').classList.remove('show');
+        }
+        
+        // Client-side cooldown check
+        const COOLDOWN_MS = 60 * 60 * 1000; // 1 hour
+        const STORAGE_KEY = 'stuck_last_submission';
+        
+        function checkCooldown() {
+            const lastSubmission = localStorage.getItem(STORAGE_KEY);
+            if (lastSubmission) {
+                const timeSince = Date.now() - parseInt(lastSubmission);
+                if (timeSince < COOLDOWN_MS) {
+                    const remainingMinutes = Math.ceil((COOLDOWN_MS - timeSince) / 60000);
+                    submitBtn.disabled = true;
+                    messageDiv.innerHTML = `<div class="message error">You recently submitted a request. Please wait ${remainingMinutes} minutes before submitting again.</div>`;
+                    
+                    // Update countdown every minute
+                    const interval = setInterval(() => {
+                        const newTimeSince = Date.now() - parseInt(lastSubmission);
+                        if (newTimeSince >= COOLDOWN_MS) {
+                            clearInterval(interval);
+                            localStorage.removeItem(STORAGE_KEY);
+                            submitBtn.disabled = false;
+                            messageDiv.innerHTML = '';
+                        } else {
+                            const newRemaining = Math.ceil((COOLDOWN_MS - newTimeSince) / 60000);
+                            messageDiv.innerHTML = `<div class="message error">You recently submitted a request. Please wait ${newRemaining} minutes before submitting again.</div>`;
+                        }
+                    }, 60000);
+                    
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        // Check cooldown on page load
+        checkCooldown();
+        
+        // Address autocomplete functionality
+        const pickupInput = document.getElementById('pickup_location');
+        const destinationInput = document.getElementById('destination');
+        const pickupSuggestions = document.getElementById('pickup_suggestions');
+        const destinationSuggestions = document.getElementById('destination_suggestions');
+        const priceInput = document.querySelector('input[name="price"]');
+        const impoundLotCheckbox = document.getElementById('impound_lot');
+        
+        let pickupCoords = null;
+        let destinationCoords = null;
+        let searchTimeout = null;
+
+        // Handle impound lot checkbox
+        impoundLotCheckbox.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                alert('Sorry, we do not offer tows in impound lots.');
+                e.target.checked = false;
+            }
+        });
+
+        async function searchAddress(query, suggestionsDiv, coordsVar) {
+            if (query.length < 3) {
+                suggestionsDiv.style.display = 'none';
+                return;
+            }
+
+            try {
+                const response = await fetch('https://bwjmeikslmlqinjgnoon.supabase.co/functions/v1/mapbox-geocode', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, action: 'search' })
+                });
+
+                const data = await response.json();
+                
+                if (data.suggestions && data.suggestions.length > 0) {
+                    suggestionsDiv.innerHTML = data.suggestions.map(s => 
+                        `<div class="autocomplete-item" data-coords="${s.center.join(',')}">${s.place_name}</div>`
+                    ).join('');
+                    suggestionsDiv.style.display = 'block';
+                } else {
+                    suggestionsDiv.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Geocoding error:', error);
+            }
+        }
+
+        async function calculateDistance() {
+            if (!pickupCoords || !destinationCoords) return;
+
+            const distanceDisplay = document.getElementById('distance_display');
+            distanceDisplay.value = 'Calculating...';
+
+            try {
+                const response = await fetch('https://bwjmeikslmlqinjgnoon.supabase.co/functions/v1/mapbox-geocode', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'distance',
+                        origin: pickupCoords,
+                        destination: destinationCoords
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.distance_miles) {
+                    const miles = parseFloat(data.distance_miles);
+                    distanceDisplay.value = `${miles.toFixed(2)} miles`;
+                    
+                    // Update price based on distance: $70 base + $7 per mile
+                    const calculatedPrice = (70 + (miles * 7)).toFixed(2);
+                    priceInput.value = calculatedPrice;
+                    
+                    // Store distance in a hidden field
+                    let distanceField = document.querySelector('input[name="distance_miles"]');
+                    if (!distanceField) {
+                        distanceField = document.createElement('input');
+                        distanceField.type = 'hidden';
+                        distanceField.name = 'distance_miles';
+                        form.appendChild(distanceField);
+                    }
+                    distanceField.value = miles.toFixed(2);
+                } else {
+                    distanceDisplay.value = 'Unable to calculate distance';
+                }
+            } catch (error) {
+                console.error('Distance calculation error:', error);
+                distanceDisplay.value = 'Error calculating distance';
+            }
+        }
+
+        pickupInput.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                searchAddress(e.target.value, pickupSuggestions, 'pickup');
+            }, 300);
+        });
+
+        destinationInput.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                searchAddress(e.target.value, destinationSuggestions, 'destination');
+            }, 300);
+        });
+
+        // Handle suggestion clicks
+        pickupSuggestions.addEventListener('click', (e) => {
+            if (e.target.classList.contains('autocomplete-item')) {
+                pickupInput.value = e.target.textContent;
+                pickupCoords = e.target.dataset.coords.split(',').map(Number);
+                pickupSuggestions.style.display = 'none';
+                calculateDistance();
+            }
+        });
+
+        destinationSuggestions.addEventListener('click', (e) => {
+            if (e.target.classList.contains('autocomplete-item')) {
+                destinationInput.value = e.target.textContent;
+                destinationCoords = e.target.dataset.coords.split(',').map(Number);
+                destinationSuggestions.style.display = 'none';
+                calculateDistance();
+            }
+        });
+
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.autocomplete-container')) {
+                pickupSuggestions.style.display = 'none';
+                destinationSuggestions.style.display = 'none';
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Check cooldown before submission
+            if (checkCooldown()) {
+                return;
+            }
+            
+            // Validate that addresses were selected from autocomplete
+            if (!pickupCoords) {
+                alert('Please select the pickup address from the dropdown suggestions.');
+                return;
+            }
+            if (!destinationCoords) {
+                alert('Please select the destination address from the dropdown suggestions.');
+                return;
+            }
+            
+            // Check if distance exceeds 10 miles
+            const distanceField = document.querySelector('input[name="distance_miles"]');
+            if (distanceField && distanceField.value) {
+                const distance = parseFloat(distanceField.value);
+                if (distance > 10) {
+                    document.getElementById('actualDistance').textContent = distance.toFixed(2);
+                    document.getElementById('distanceExceededModal').classList.add('show');
+                    return;
+                }
+            }
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+            messageDiv.innerHTML = '';
+
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            // Add source identifier
+            data.source = 'REG_TOW_PRICE';
+
+            try {
+                const response = await fetch('https://bwjmeikslmlqinjgnoon.supabase.co/functions/v1/external-form-submission', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Store submission timestamp
+                    localStorage.setItem(STORAGE_KEY, Date.now().toString());
+                    
+                    // If payment URL is provided, redirect to payment
+                    if (result.paymentUrl) {
+                        messageDiv.innerHTML = '<div class="message success">✓ Request submitted! Redirecting to payment...</div>';
+                        setTimeout(() => {
+                            window.location.href = result.paymentUrl;
+                        }, 1500);
+                    } else {
+                        messageDiv.innerHTML = '<div class="message success">✓ Your service request has been submitted successfully! We\'ll contact you shortly.</div>';
+                        form.reset();
+                        pickupCoords = null;
+                        destinationCoords = null;
+                        checkCooldown();
+                    }
+                } else {
+                    throw new Error(result.error || 'Submission failed');
+                }
+            } catch (error) {
+                messageDiv.innerHTML = `<div class="message error">✗ Error: ${error.message}. Please try again.</div>`;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Request';
+            }
+        });
+    </script>
+</body>
+</html>

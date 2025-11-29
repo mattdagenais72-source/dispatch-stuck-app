@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>$50 Lockout Service - STUCK</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .price-badge {
+            background: hsl(28, 94%, 54%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            display: inline-block;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        label .required {
+            color: #dc2626;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .autocomplete-container {
+            position: relative;
+        }
+        
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .autocomplete-item {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .autocomplete-item:hover {
+            background: #f5f5f5;
+        }
+        
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: hsl(28, 94%, 54%);
+            box-shadow: 0 0 0 3px hsla(28, 94%, 54%, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: hsl(28, 94%, 54%);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        button:hover {
+            background: hsl(28, 94%, 44%);
+        }
+        
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+        
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>$50 Lockout Service</h1>
+        <p class="subtitle">Get back into your vehicle quickly and affordably!</p>
+        <div class="price-badge">Only $50</div>
+        
+        <div id="message"></div>
+        
+        <form id="serviceForm">
+            <input type="hidden" name="source" value="50_LOCKOUT">
+            <input type="hidden" name="service_type" value="lockout">
+            <input type="hidden" name="price" value="50.00">
+            
+            <div class="form-group">
+                <label>Full Name <span class="required">*</span></label>
+                <input type="text" name="customer_name" required>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Phone <span class="required">*</span></label>
+                    <input type="tel" name="phone" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email">
+                </div>
+            </div>
+            
+            <h3 style="margin: 25px 0 15px; color: #333; font-size: 18px;">Vehicle Information</h3>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Year <span class="required">*</span></label>
+                    <input type="text" name="year" required>
+                </div>
+                <div class="form-group">
+                    <label>Make <span class="required">*</span></label>
+                    <input type="text" name="make" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Model <span class="required">*</span></label>
+                    <input type="text" name="model" required>
+                </div>
+                <div class="form-group">
+                    <label>Color <span class="required">*</span></label>
+                    <input type="text" name="color" required>
+                </div>
+            </div>
+            
+            <h3 style="margin: 25px 0 15px; color: #333; font-size: 18px;">Location</h3>
+            
+            <div class="form-group">
+                <label>Vehicle Location <span class="required">*</span></label>
+                <div class="autocomplete-container">
+                    <input type="text" id="pickup_location" name="pickup_location" required placeholder="Where is your vehicle?" autocomplete="off">
+                    <div id="pickup_suggestions" class="autocomplete-dropdown" style="display: none;"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Additional Notes</label>
+                <textarea name="notes" placeholder="Keys locked in trunk? Special instructions?"></textarea>
+            </div>
+            
+            <button type="submit" id="submitBtn">Request $50 Lockout Service</button>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('serviceForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageDiv = document.getElementById('message');
+        
+        // Client-side cooldown check
+        const COOLDOWN_MS = 60 * 60 * 1000; // 1 hour
+        const STORAGE_KEY = 'stuck_last_submission';
+        
+        function checkCooldown() {
+            const lastSubmission = localStorage.getItem(STORAGE_KEY);
+            if (lastSubmission) {
+                const timeSince = Date.now() - parseInt(lastSubmission);
+                if (timeSince < COOLDOWN_MS) {
+                    const remainingMinutes = Math.ceil((COOLDOWN_MS - timeSince) / 60000);
+                    submitBtn.disabled = true;
+                    messageDiv.innerHTML = `<div class="message error">You recently submitted a request. Please wait ${remainingMinutes} minutes before submitting again.</div>`;
+                    
+                    // Update countdown every minute
+                    const interval = setInterval(() => {
+                        const newTimeSince = Date.now() - parseInt(lastSubmission);
+                        if (newTimeSince >= COOLDOWN_MS) {
+                            clearInterval(interval);
+                            localStorage.removeItem(STORAGE_KEY);
+                            submitBtn.disabled = false;
+                            messageDiv.innerHTML = '';
+                        } else {
+                            const newRemaining = Math.ceil((COOLDOWN_MS - newTimeSince) / 60000);
+                            messageDiv.innerHTML = `<div class="message error">You recently submitted a request. Please wait ${newRemaining} minutes before submitting again.</div>`;
+                        }
+                    }, 60000);
+                    
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        // Check cooldown on page load
+        checkCooldown();
+        
+        // Address autocomplete functionality
+        const pickupInput = document.getElementById('pickup_location');
+        const pickupSuggestions = document.getElementById('pickup_suggestions');
+        
+        let searchTimeout = null;
+
+        async function searchAddress(query, suggestionsDiv) {
+            if (query.length < 3) {
+                suggestionsDiv.style.display = 'none';
+                return;
+            }
+
+            try {
+                const response = await fetch('https://bwjmeikslmlqinjgnoon.supabase.co/functions/v1/mapbox-geocode', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, action: 'search' })
+                });
+
+                const data = await response.json();
+                
+                if (data.suggestions && data.suggestions.length > 0) {
+                    suggestionsDiv.innerHTML = data.suggestions.map(s => 
+                        `<div class="autocomplete-item">${s.place_name}</div>`
+                    ).join('');
+                    suggestionsDiv.style.display = 'block';
+                } else {
+                    suggestionsDiv.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Geocoding error:', error);
+            }
+        }
+
+        pickupInput.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                searchAddress(e.target.value, pickupSuggestions);
+            }, 300);
+        });
+
+        // Handle suggestion clicks
+        pickupSuggestions.addEventListener('click', (e) => {
+            if (e.target.classList.contains('autocomplete-item')) {
+                pickupInput.value = e.target.textContent;
+                pickupSuggestions.style.display = 'none';
+            }
+        });
+
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.autocomplete-container')) {
+                pickupSuggestions.style.display = 'none';
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+            messageDiv.innerHTML = '';
+
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('https://bwjmeikslmlqinjgnoon.supabase.co/functions/v1/external-form-submission', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Store submission timestamp
+                    localStorage.setItem(STORAGE_KEY, Date.now().toString());
+                    
+                    // If payment URL is provided, redirect to payment
+                    if (result.paymentUrl) {
+                        messageDiv.innerHTML = '<div class="message success">✓ Request submitted! Redirecting to payment...</div>';
+                        setTimeout(() => {
+                            window.location.href = result.paymentUrl;
+                        }, 1500);
+                    } else {
+                        messageDiv.innerHTML = '<div class="message success">✓ Your lockout service request has been submitted! We\'ll contact you shortly.</div>';
+                        form.reset();
+                        checkCooldown();
+                    }
+                } else {
+                    throw new Error(result.error || 'Submission failed');
+                }
+            } catch (error) {
+                console.error('Submission error:', error);
+                messageDiv.innerHTML = `<div class="message error">Error: ${error.message}</div>`;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Request $50 Lockout Service';
+            }
+        });
+    </script>
+</body>
+</html>
